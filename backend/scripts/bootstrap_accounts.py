@@ -13,14 +13,20 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 from app.config import get_settings  # noqa: E402
 from app.database import count_users, init_db  # noqa: E402
-from app.modules.auth.service import bootstrap_accounts_from_env, bootstrap_first_admin, ensure_public_demo_account  # noqa: E402
+from app.modules.auth.service import (  # noqa: E402
+    bootstrap_accounts_from_env,
+    bootstrap_first_admin,
+    deactivate_public_demo_account,
+    ensure_public_demo_account,
+)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Bootstrap PramaanLens AI user accounts cleanly.")
     parser.add_argument("--admin", action="store_true", help="Create initial Administrator in standard DB.")
     parser.add_argument("--demo", action="store_true", help="Initialize isolated demo accounts (requires VERIDOC_DEMO_MODE=1).")
-    parser.add_argument("--public-demo", action="store_true", help="Create/verify the restricted public demo visitor account.")
+    parser.add_argument("--public-demo", action="store_true", help="Create/reactivate the restricted public demo visitor account (requires VERIDOC_PUBLIC_DEMO_ENABLED=1).")
+    parser.add_argument("--deactivate-public-demo", action="store_true", help="Deactivate the public demo visitor account and revoke its sessions.")
     parser.add_argument("--username", default="admin", help="Initial administrator username (default: admin).")
     parser.add_argument("--full-name", default="System Administrator", help="Initial administrator display name.")
     parser.add_argument("--password", default="", help="Initial administrator password (min 10 chars, letters + digit/symbol).")
@@ -74,14 +80,25 @@ def main() -> int:
         if settings.DEMO_MODE:
             print("ERROR: --public-demo cannot run inside VERIDOC_DEMO_MODE=1.", file=sys.stderr)
             return 1
+        if not settings.PUBLIC_DEMO_ENABLED:
+            print(
+                "ERROR: Set VERIDOC_PUBLIC_DEMO_ENABLED=1 before provisioning or reactivating the public demo visitor.",
+                file=sys.stderr,
+            )
+            return 1
         if count_users() == 0:
             print("ERROR: Bootstrap the primary administrator first before adding the public demo visitor.", file=sys.stderr)
             return 1
         demo_user = ensure_public_demo_account()
-        if demo_user:
-            print(f"Public demo visitor ready: '{demo_user['username']}' ({demo_user['id']}, role={demo_user['role']}).")
+        print(f"Public demo visitor ready: '{demo_user['username']}' ({demo_user['id']}, role={demo_user['role']}).")
+        return 0
+
+    if args.deactivate_public_demo:
+        deactivated = deactivate_public_demo_account()
+        if deactivated:
+            print(f"Deactivated public demo visitor '{deactivated['username']}' ({deactivated['id']}) and revoked sessions.")
         else:
-            print("Public demo visitor is disabled via VERIDOC_PUBLIC_DEMO_ENABLED=0.")
+            print("Public demo visitor account not present; nothing to deactivate.")
         return 0
 
     parser.print_help()

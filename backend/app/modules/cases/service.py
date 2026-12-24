@@ -761,10 +761,10 @@ def list_screening_cases(
     current_user: AuthenticatedUser | None = None,
 ) -> list[ScreeningSummaryItem]:
     if current_user and is_restricted_public_demo(current_user):
-        from app.modules.demo.library import APPROVED_DEMO_FILENAMES
+        from app.modules.demo.library import is_approved_public_demo_case
 
-        rows = fetch_recent_sessions(limit=max(limit, 100), owner_user_id=None)
-        filtered = [r for r in rows if (r.get("original_filename") or "") in APPROVED_DEMO_FILENAMES]
+        rows = fetch_recent_sessions(limit=max(limit, 200), owner_user_id=None)
+        filtered = [r for r in rows if is_approved_public_demo_case(r.get("id"), r.get("sha256_hash"))]
         return [ScreeningSummaryItem(**r) for r in filtered[:limit]]
 
     owner_filter = current_user.id if (current_user and current_user.role == ROLE_OFFICER) else None

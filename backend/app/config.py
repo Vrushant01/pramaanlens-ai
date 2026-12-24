@@ -105,13 +105,17 @@ class Settings:
         self.SESSION_COOKIE_NAME: str = "pramaanlens_session"
         self.CSRF_COOKIE_NAME: str = "pramaanlens_csrf"
         self.COOKIE_SECURE: bool = os.getenv("VERIDOC_COOKIE_SECURE", "0").strip().lower() in ("1", "true", "yes")
-        self.PUBLIC_DEMO_ENABLED: bool = os.getenv("VERIDOC_PUBLIC_DEMO_ENABLED", "1").strip().lower() in (
+        self.PUBLIC_DEMO_ENABLED: bool = os.getenv("VERIDOC_PUBLIC_DEMO_ENABLED", "0").strip().lower() in (
             "1",
             "true",
             "yes",
         )
         self.PUBLIC_DEMO_USERNAME: str = os.getenv("VERIDOC_PUBLIC_DEMO_USERNAME", "demo_visitor").strip() or "demo_visitor"
         self.PUBLIC_DEMO_PASSWORD: str = os.getenv("VERIDOC_PUBLIC_DEMO_PASSWORD", "PramaanDemo-Guest2026!").strip() or "PramaanDemo-Guest2026!"
+        raw_demo_ids = os.getenv("VERIDOC_PUBLIC_DEMO_CASE_IDS", "").strip()
+        self.PUBLIC_DEMO_ALLOWED_CASE_IDS: tuple[str, ...] = tuple(
+            cid.strip() for cid in raw_demo_ids.split(",") if cid.strip()
+        )
 
     def validate_supabase_config(self) -> None:
         missing = []

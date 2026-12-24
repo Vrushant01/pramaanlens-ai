@@ -58,11 +58,11 @@ def get_audit_events(
     public_demo_only: bool = False,
 ) -> list[AuditEventItem]:
     if public_demo_only:
-        from app.modules.demo.library import APPROVED_DEMO_FILENAMES
+        from app.modules.demo.library import is_approved_public_demo_case
 
         demo_rows = fetch_recent_sessions(limit=200, owner_user_id=None)
         approved_ids = {
-            r["id"] for r in demo_rows if (r.get("original_filename") or "") in APPROVED_DEMO_FILENAMES
+            r["id"] for r in demo_rows if is_approved_public_demo_case(r.get("id"), r.get("sha256_hash"))
         }
         if session_id and session_id not in approved_ids:
             return []
@@ -208,10 +208,10 @@ def verify_audit_and_evidence_integrity(
     if check_evidence:
         evidence_rows = fetch_all_session_evidence_rows()
         if public_demo_only:
-            from app.modules.demo.library import APPROVED_DEMO_FILENAMES
+            from app.modules.demo.library import is_approved_public_demo_case
 
             evidence_rows = [
-                er for er in evidence_rows if (er.get("original_filename") or "") in APPROVED_DEMO_FILENAMES
+                er for er in evidence_rows if is_approved_public_demo_case(er.get("id"), er.get("sha256_hash"))
             ]
         if single_session_id is not None:
             evidence_rows = [er for er in evidence_rows if er["id"] == single_session_id]
@@ -262,8 +262,12 @@ def verify_audit_and_evidence_integrity(
         "total_audit_events": len(rows),
         "genesis_hash": GENESIS_AUDIT_HASH,
         "latest_hash": rows[-1]["event_hash"] if rows else GENESIS_AUDIT_HASH,
-        "broken_at_event_id": broken_at_id,
-        "broken_reason": broken_reason,
+        "broken_at_event_id": None if public_demo_only else broken_at_id,
+        "broken_reason": (
+            "Audit hash chain anomaly detected."
+            if (public_demo_only and not chain_valid)
+            else broken_reason
+        ),
         "evidence_files_checked": evidence_checked,
         "evidence_mismatches": evidence_mismatches,
     }

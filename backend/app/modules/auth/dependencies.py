@@ -49,6 +49,8 @@ def _resolve_session(request: Request) -> dict[str, Any] | None:
         return None
     if not row.get("is_active"):
         return None
+    if bool(row.get("is_demo", 0)) and not settings.DEMO_MODE and not settings.PUBLIC_DEMO_ENABLED:
+        return None
     return row
 
 
@@ -122,13 +124,13 @@ def is_restricted_public_demo(user: AuthenticatedUser | None) -> bool:
 def assert_case_access(bundle: dict[str, Any], user: AuthenticatedUser, *, action: str = "read") -> None:
     """Enforce role and per-case ownership permissions."""
     if is_restricted_public_demo(user):
-        from app.modules.demo.library import APPROVED_DEMO_FILENAMES
+        from app.modules.demo.library import is_approved_public_demo_case
 
-        original_filename = str((bundle.get("session") or {}).get("original_filename") or "")
-        if original_filename not in APPROVED_DEMO_FILENAMES:
+        sess = bundle.get("session") or {}
+        if not is_approved_public_demo_case(sess.get("id"), sess.get("sha256_hash")):
             raise HTTPException(
                 status_code=403,
-                detail="Public demonstration access is restricted to approved fictional specimen cases.",
+                detail="Public demonstration access is restricted to verified allowlisted demo cases.",
             )
         if action not in ("read", "report"):
             raise HTTPException(

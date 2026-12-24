@@ -248,6 +248,15 @@ def login_user(
         raise HTTPException(status_code=403, detail="User account is deactivated. Contact an administrator.")
 
     settings = get_settings()
+    if bool(user.get("is_demo", 0)) and not settings.DEMO_MODE and not settings.PUBLIC_DEMO_ENABLED:
+        log_audit_event(
+            event_type="AUTH_LOGIN_FAILED",
+            actor=user["username"],
+            status="denied",
+            detail={"reason": "public_demo_disabled", "ip_address": ip_address},
+        )
+        raise HTTPException(status_code=403, detail="Public demonstration access is disabled on this deployment.")
+
     raw_token = secrets.token_urlsafe(32)
     csrf_token = secrets.token_urlsafe(24)
     token_hash = hash_session_token(raw_token)
@@ -494,3 +503,21 @@ def get_public_demo_autofill() -> dict[str, Any]:
         "role_label": "Restricted Public Demo Visitor (Read-Only)",
         "scope_note": "Prefills restricted demo credentials for curated fictional specimen inspection only.",
     }
+
+
+def deactivate_public_demo_account() -> dict[str, Any] | None:
+    """Deactivate the public demo visitor account and revoke all its active sessions."""
+    settings = get_settings()
+    uname = settings.PUBLIC_DEMO_USERNAME.strip().lower()
+    existing = fetch_user_by_username(uname)
+    if not existing or not bool(existing.get("is_demo", 0)):
+        return None
+    updated = update_user_status_row(existing["id"], False)
+    revoke_user_auth_sessions(existing["id"])
+    log_audit_event(
+        event_type="PUBLIC_DEMO_ACCOUNT_DEACTIVATED",
+        actor="system_bootstrap",
+        status="success",
+        detail={"username": existing["username"]},
+    )
+    return _format_user_public(updated)  # type: ignore[arg-type]

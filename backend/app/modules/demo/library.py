@@ -167,29 +167,66 @@ EXTENDED_SPECIMENS: list[dict[str, Any]] = [
 
 ALL_SCENARIOS: list[dict[str, Any]] = [*DEMO_SCENARIOS, *EXTENDED_SPECIMENS]
 
-APPROVED_DEMO_TEST_FILENAMES: tuple[str, ...] = (
-    "01_passport_consistent_aarav.jpg",
-    "02_passport_mrz_inconsistency_ananya.jpg",
-    "03_passport_expired_vikram.jpg",
-    "04_passport_poor_quality_scan.jpg",
-    "05_passport_synthetic_registry_conflict.jpg",
-    "06_passport_face_match_aarav.jpg",
-    "07_national_id_aadhaar_qr_aarav.png",
-    "08_national_id_aadhaar_expired_doc.png",
-    "09_driving_licence_altered_text.jpg",
-    "10_border_permit_stamp_crossdoc_conflict.png",
-    "11_visa_inconsistent_fields.png",
-    "12_passport_face_mismatch_meera.jpg",
-    "13_tax_id_pan_consistent_aarav.png",
-    "14_passport_inconsistent_fields_elena.jpg",
-)
-
-APPROVED_DEMO_FILENAMES: frozenset[str] = frozenset(
+# Verified SHA-256 hashes of approved fictional demo specimen images (used in addition to explicit case IDs).
+APPROVED_DEMO_SPECIMEN_HASHES: frozenset[str] = frozenset(
     {
-        *(item["filename"] for item in ALL_SCENARIOS),
-        *APPROVED_DEMO_TEST_FILENAMES,
+        "3f0c6879029a49ce2bed5d4b6e41a45fb905ec742ba79f62978d23cf8e3a2dbd",  # 01 / 06 Aarav Passport
+        "4305fcf9a7914990cc8fca20c8f83081f93b5ff619132d2ab93bc2c92b7c6e34",  # 02 Ananya MRZ Inconsistency
+        "41ad9083019c15d407c25b4c7d3ece37294384612566ae84ef94de4f1c8bf2c4",  # 03 Expired Passport
+        "0cc2474d1036983b8b8e9619df07be69aeb9024ef0c81dab1b290ca0eef61540",  # 04 Poor Quality Scan
+        "2d3590e3433b6bb3df805d9c2ecf0616b4e8b6384c25cd855affbaac60e23ca3",  # 05 Registry Conflict
+        "e24905c2c6200a57adee4627ea1942ce2b59ab6898c7cc33e57c2bb08ee776d8",  # 07 Aarav National ID
+        "6b851bde69ec2acc78acfc8ccb58bd979cc8909635eef6664960e52e88a41b25",  # 08 Aarav Visa
+        "0033eb5167e1d75ea3da69b4533b01ade1ec8b153923c5029f361c343cd0ba7c",  # 09 Driving Licence Altered Text
+        "2bca517be7e861d46a6ac17de268db14e91c6f6997e6e1d65b7bfd2c577daa83",  # demo_library 09 DL Altered
+        "2ada6b323313675584c38e74a679bdaf27f2bde4bd26cbd8a6c7cda5ff628fd3",  # 10 Border Permit Conflict
+        "648669344da256ebbf2c18bd4451026c0ac923c2d2bdab4ca617848423eb0059",  # 11 Portrait Replaced (DEMO_TEST)
+        "1fe855a33abb1cba39f1e8d8a15cda01c514a941a401a346bc796ed4ccb7ba46",  # demo_library 11 Portrait Replaced
+        "aab45f8f716aa7b7db164cb1db877358e10106176744832ab1df3ccba6387376",  # 12 Meera Face Mismatch Passport
+        "92e6991ca6cbc4308d15851e27a0c395a79d2aa784a4059e069395ba698d54ee",  # 13 PAN Consistent (DEMO_TEST)
+        "4a5b42bef0f00c05da3ff65ca66f8994d7545f6b0fa014ec2396d2915d985021",  # 13 PAN Seeded Verified Specimen
+        "093a73c1a86f37324709142273da371316f227dbfec874a36fd8dfefe49b44c8",  # 14 Elena Inconsistent Fields
     }
 )
+
+# Explicit canonical mapping of pre-seeded Supabase public demonstration Case IDs -> verified specimen SHA-256 hashes.
+APPROVED_DEMO_CASE_HASHES: dict[str, str] = {
+    "SCN-B53AA04F4EF5": "aab45f8f716aa7b7db164cb1db877358e10106176744832ab1df3ccba6387376",
+    "SCN-4F7C6CD0C11C": "093a73c1a86f37324709142273da371316f227dbfec874a36fd8dfefe49b44c8",
+    "SCN-6A8AEA9D553A": "aab45f8f716aa7b7db164cb1db877358e10106176744832ab1df3ccba6387376",
+    "SCN-22DE36B052F2": "0cc2474d1036983b8b8e9619df07be69aeb9024ef0c81dab1b290ca0eef61540",
+    "SCN-73A547E7DFF6": "4305fcf9a7914990cc8fca20c8f83081f93b5ff619132d2ab93bc2c92b7c6e34",
+    "SCN-60D21CF7CF64": "4a5b42bef0f00c05da3ff65ca66f8994d7545f6b0fa014ec2396d2915d985021",
+    "SCN-CAAA64BB335F": "2ada6b323313675584c38e74a679bdaf27f2bde4bd26cbd8a6c7cda5ff628fd3",
+    "SCN-4CE2735C3CE3": "0033eb5167e1d75ea3da69b4533b01ade1ec8b153923c5029f361c343cd0ba7c",
+    "SCN-5C616EEC0D06": "e24905c2c6200a57adee4627ea1942ce2b59ab6898c7cc33e57c2bb08ee776d8",
+    "SCN-9572BE49D464": "3f0c6879029a49ce2bed5d4b6e41a45fb905ec742ba79f62978d23cf8e3a2dbd",
+    "SCN-202CC9E2B904": "3f0c6879029a49ce2bed5d4b6e41a45fb905ec742ba79f62978d23cf8e3a2dbd",
+}
+
+
+def is_approved_public_demo_case(session_id: str | None, sha256_hash: str | None) -> bool:
+    """Require BOTH an explicit allowlisted case ID and a verified fictional specimen SHA-256 hash.
+
+    Original filenames are intentionally ignored so renaming any uploaded or private file
+    to an approved specimen filename can never grant public demo access.
+    """
+    import hmac
+    from app.config import get_settings
+
+    sid = (session_id or "").strip()
+    digest = (sha256_hash or "").strip().lower()
+    if not sid or not digest:
+        return False
+    if digest not in APPROVED_DEMO_SPECIMEN_HASHES:
+        return False
+
+    expected_hash = APPROVED_DEMO_CASE_HASHES.get(sid)
+    if expected_hash is not None:
+        return hmac.compare_digest(digest, expected_hash)
+
+    configured_ids = get_settings().PUBLIC_DEMO_ALLOWED_CASE_IDS
+    return sid in configured_ids
 
 
 def ensure_demo_library(target_dir: Path | None = None) -> Path:
