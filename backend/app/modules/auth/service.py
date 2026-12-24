@@ -428,3 +428,69 @@ def admin_reset_user_password(
         detail={"target_user": target["username"]},
     )
     return {"status": "password_reset", "username": target["username"], "must_change_password": True}
+
+
+def ensure_public_demo_account() -> dict[str, Any] | None:
+    """Create or verify the dedicated restricted public demo visitor account (`demo_visitor`)."""
+    settings = get_settings()
+    if settings.DEMO_MODE or not settings.PUBLIC_DEMO_ENABLED:
+        return None
+    uname = settings.PUBLIC_DEMO_USERNAME.strip().lower()
+    if len(uname) < 3:
+        raise ValueError("PUBLIC_DEMO_USERNAME must be at least 3 characters.")
+    validate_password_strength(settings.PUBLIC_DEMO_PASSWORD)
+
+    existing = fetch_user_by_username(uname)
+    if existing:
+        if not bool(existing.get("is_demo", 0)):
+            raise ValueError(f"Refusing to repurpose non-demo user '{uname}' as public demo visitor.")
+        if existing["role"] != ROLE_REVIEWER:
+            update_user_role_row(existing["id"], ROLE_REVIEWER)
+        if not bool(existing.get("is_active", 0)):
+            update_user_status_row(existing["id"], True)
+        if not verify_password(settings.PUBLIC_DEMO_PASSWORD, existing["password_hash"]) or bool(
+            existing.get("must_change_password", 0)
+        ):
+            update_user_password_row(
+                existing["id"],
+                hash_password(settings.PUBLIC_DEMO_PASSWORD),
+                must_change_password=False,
+            )
+        refreshed = fetch_user_by_id(existing["id"]) or existing
+        return _format_user_public(refreshed)
+
+    created = create_user_row(
+        user_id=f"USR-{uuid.uuid4().hex[:10].upper()}",
+        username=uname,
+        full_name="Public Demo Visitor (Read-Only)",
+        role=ROLE_REVIEWER,
+        password_hash=hash_password(settings.PUBLIC_DEMO_PASSWORD),
+        is_active=True,
+        must_change_password=False,
+        is_demo=True,
+    )
+    log_audit_event(
+        event_type="PUBLIC_DEMO_ACCOUNT_PROVISIONED",
+        actor="system_bootstrap",
+        status="success",
+        detail={"username": created["username"], "role": created["role"], "restricted_read_only": True},
+    )
+    return _format_user_public(created)
+
+
+def get_public_demo_autofill() -> dict[str, Any]:
+    """Return intentionally public restricted demo visitor credentials when provisioned and enabled."""
+    settings = get_settings()
+    if settings.DEMO_MODE or not settings.PUBLIC_DEMO_ENABLED:
+        return {"enabled": False}
+    uname = settings.PUBLIC_DEMO_USERNAME.strip().lower()
+    row = fetch_user_by_username(uname)
+    if not row or not bool(row.get("is_active", 0)) or not bool(row.get("is_demo", 0)):
+        return {"enabled": False}
+    return {
+        "enabled": True,
+        "username": row["username"],
+        "password": settings.PUBLIC_DEMO_PASSWORD,
+        "role_label": "Restricted Public Demo Visitor (Read-Only)",
+        "scope_note": "Prefills restricted demo credentials for curated fictional specimen inspection only.",
+    }

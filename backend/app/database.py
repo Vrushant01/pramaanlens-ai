@@ -1183,7 +1183,9 @@ def fetch_all_session_evidence_rows(db_path: Path | None = None) -> list[dict[st
     if _use_supabase(db_path):
         return _sb().fetch_all_session_evidence_rows()
     with _connect(db_path) as conn:
-        rows = conn.execute("SELECT id, sha256_hash, evidence_path FROM screening_sessions ORDER BY created_at ASC").fetchall()
+        rows = conn.execute(
+            "SELECT id, original_filename, sha256_hash, evidence_path FROM screening_sessions ORDER BY created_at ASC"
+        ).fetchall()
         return [dict(r) for r in rows]
 
 
@@ -1193,7 +1195,7 @@ def fetch_session_artifact_meta(session_id: str, db_path: Path | None = None) ->
     with _connect(db_path) as conn:
         row = conn.execute(
             """
-            SELECT s.id, s.created_by_user_id, s.evidence_path, s.sha256_hash, f.heatmap_path
+            SELECT s.id, s.original_filename, s.created_by_user_id, s.evidence_path, s.sha256_hash, f.heatmap_path
             FROM screening_sessions s
             LEFT JOIN forensics_results f ON f.session_id = s.id
             WHERE s.id = ?

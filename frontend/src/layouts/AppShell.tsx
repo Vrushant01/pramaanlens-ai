@@ -32,6 +32,7 @@ interface AppShellProps {
   currentPage: PageId;
   onNavigate: (page: PageId) => void;
   user: UserPublicItem;
+  isPublicDemo?: boolean;
   onOpenPasswordModal: () => void;
   onLogout: () => Promise<void>;
   health: HealthStatus | null;
@@ -70,6 +71,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   currentPage,
   onNavigate,
   user,
+  isPublicDemo = false,
   onOpenPasswordModal,
   onLogout,
   health,
@@ -337,21 +339,23 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <div className="px-3.5 py-2.5 border-b border-[#E6E5EF] bg-[#F8F8FC]">
                     <div className="font-semibold text-[#1C2030] truncate">{user.full_name}</div>
                     <div className="font-mono text-[12px] text-[#60677C] mt-0.5">
-                      @{user.username} · {formatStatusLabel(user.role)}
+                      @{user.username} · {isPublicDemo ? 'Public Demo (Read-Only)' : formatStatusLabel(user.role)}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileOpen(false);
-                      onOpenPasswordModal();
-                    }}
-                    className="w-full px-3.5 py-2 text-left flex items-center gap-2 text-[#334155] hover:bg-[#F8F8FC] cursor-pointer transition-colors"
-                  >
-                    <KeyRound className="w-3.5 h-3.5 text-[#4338CA]" aria-hidden="true" />
-                    <span>Account Password</span>
-                  </button>
+                  {!isPublicDemo && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        onOpenPasswordModal();
+                      }}
+                      className="w-full px-3.5 py-2 text-left flex items-center gap-2 text-[#334155] hover:bg-[#F8F8FC] cursor-pointer transition-colors"
+                    >
+                      <KeyRound className="w-3.5 h-3.5 text-[#4338CA]" aria-hidden="true" />
+                      <span>Account Password</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     role="menuitem"

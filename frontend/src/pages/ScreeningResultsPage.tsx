@@ -30,6 +30,7 @@ import type { ScreeningSession, UserRole } from '../types';
 interface ScreeningResultsPageProps {
   session: ScreeningSession | null;
   userRole: UserRole;
+  isPublicDemo?: boolean;
   onOverrideType: (sessionId: string, docType: string) => Promise<unknown>;
   onSubmitReview: (sessionId: string, payload: { reviewer: string; decision: string; notes: string }) => Promise<unknown>;
   onNavigate: (page: PageId) => void;
@@ -49,12 +50,13 @@ const DOC_OPTIONS = [
 export const ScreeningResultsPage: React.FC<ScreeningResultsPageProps> = ({
   session,
   userRole,
+  isPublicDemo = false,
   onOverrideType,
   onSubmitReview,
   onNavigate,
 }) => {
-  const canOverride = userRole === 'administrator' || userRole === 'screening_officer';
-  const canReview = userRole === 'administrator' || userRole === 'reviewer';
+  const canOverride = !isPublicDemo && (userRole === 'administrator' || userRole === 'screening_officer');
+  const canReview = !isPublicDemo && (userRole === 'administrator' || userRole === 'reviewer');
   const { pushToast } = useToast();
 
   const [section, setSection] = useState('risk');
@@ -911,8 +913,9 @@ export const ScreeningResultsPage: React.FC<ScreeningResultsPageProps> = ({
                 </form>
               ) : (
                 <div className="rounded-lg border border-[#E6E5EF] bg-[#F8F8FC] px-3 py-2 text-[#60677C]">
-                  Separation of duties: Screening Officers cannot record final review decisions. A Reviewer or
-                  Administrator must review this case.
+                  {isPublicDemo
+                    ? 'Public demonstration access is read-only. Case inspection, forensics, and redacted PDF export are enabled, while submitting or modifying human review decisions is disabled.'
+                    : 'Separation of duties: Screening Officers cannot record final review decisions. A Reviewer or Administrator must review this case.'}
                 </div>
               )}
 

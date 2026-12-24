@@ -94,12 +94,15 @@ const AppWorkspace: React.FC = () => {
     pushToast('Account password updated; sibling sessions revoked.', 'success');
   };
 
+  const isPublicDemo = Boolean(auth.user?.is_demo && !workspace.health?.demo_mode);
+
   return (
     <div className="animate-pl-fade-in">
       <AppShell
         currentPage={currentPage}
         onNavigate={setCurrentPage}
         user={auth.user}
+        isPublicDemo={isPublicDemo}
         onOpenPasswordModal={() => setPasswordModalOpen(true)}
         onLogout={handleLogout}
         health={workspace.health}
@@ -141,6 +144,7 @@ const AppWorkspace: React.FC = () => {
           <ScreeningResultsPage
             session={workspace.activeSession}
             userRole={auth.user.role}
+            isPublicDemo={isPublicDemo}
             onOverrideType={workspace.applyDocTypeOverride}
             onSubmitReview={workspace.recordReview}
             onNavigate={setCurrentPage}
@@ -195,8 +199,8 @@ const AppWorkspace: React.FC = () => {
       </AppShell>
 
       <PasswordModal
-        open={passwordModalOpen || auth.user.must_change_password}
-        forced={auth.user.must_change_password}
+        open={(passwordModalOpen || auth.user.must_change_password) && !isPublicDemo}
+        forced={auth.user.must_change_password && !isPublicDemo}
         onClose={() => setPasswordModalOpen(false)}
         onSubmit={handlePasswordChange}
       />

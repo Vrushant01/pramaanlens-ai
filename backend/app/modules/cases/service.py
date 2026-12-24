@@ -51,7 +51,7 @@ from app.models.schemas import (
     ValidationReport,
 )
 from app.modules.audit.logger import log_audit_event, verify_audit_and_evidence_integrity
-from app.modules.auth.dependencies import AuthenticatedUser, assert_case_access
+from app.modules.auth.dependencies import AuthenticatedUser, assert_case_access, is_restricted_public_demo
 from app.modules.auth.service import ROLE_ADMIN, ROLE_OFFICER
 from app.modules.classification.classifier import SUPPORTED_DOC_TYPES, classify_document_heuristic, normalize_doc_type
 from app.modules.cross_document.comparator import compare_two_documents
@@ -760,6 +760,13 @@ def list_screening_cases(
     *,
     current_user: AuthenticatedUser | None = None,
 ) -> list[ScreeningSummaryItem]:
+    if current_user and is_restricted_public_demo(current_user):
+        from app.modules.demo.library import APPROVED_DEMO_FILENAMES
+
+        rows = fetch_recent_sessions(limit=max(limit, 100), owner_user_id=None)
+        filtered = [r for r in rows if (r.get("original_filename") or "") in APPROVED_DEMO_FILENAMES]
+        return [ScreeningSummaryItem(**r) for r in filtered[:limit]]
+
     owner_filter = current_user.id if (current_user and current_user.role == ROLE_OFFICER) else None
     rows = fetch_recent_sessions(limit=limit, owner_user_id=owner_filter)
     return [ScreeningSummaryItem(**r) for r in rows]
@@ -804,6 +811,8 @@ def generate_session_pdf_report(
         raise HTTPException(status_code=404, detail=f"Screening session '{session_id}' not found.")
     if current_user:
         assert_case_access(bundle, current_user, action="report")
+        if is_restricted_public_demo(current_user):
+            redacted = True
     session_resp = _row_to_response(bundle).model_dump()
     settings = get_settings()
     ev_str = bundle["session"].get("evidence_path")

@@ -711,7 +711,7 @@ def fetch_session_artifact_meta(session_id: str) -> dict[str, Any] | None:
     with _connect() as conn:
         row = conn.execute(
             """
-            SELECT s.id, s.created_by_user_id, s.evidence_path, s.sha256_hash, f.heatmap_path
+            SELECT s.id, s.original_filename, s.created_by_user_id, s.evidence_path, s.sha256_hash, f.heatmap_path
             FROM screening_sessions s
             LEFT JOIN forensics_results f ON f.session_id = s.id
             WHERE s.id = %s
@@ -1376,6 +1376,6 @@ def fetch_all_audit_rows_asc() -> list[dict[str, Any]]:
 def fetch_all_session_evidence_rows() -> list[dict[str, Any]]:
     with _connect() as conn:
         rows = conn.execute(
-            "SELECT id, sha256_hash, evidence_path FROM screening_sessions ORDER BY created_at ASC"
+            "SELECT id, original_filename, sha256_hash, evidence_path FROM screening_sessions ORDER BY created_at ASC"
         ).fetchall()
         return _normalize_rows(rows)

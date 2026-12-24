@@ -41,6 +41,7 @@ from app.modules.auth.dependencies import (
     assert_case_access,
     get_current_user,
     get_optional_user,
+    is_restricted_public_demo,
     require_roles,
 )
 from app.modules.auth.service import (
@@ -55,6 +56,7 @@ from app.modules.auth.service import (
     bootstrap_accounts_from_env,
     bootstrap_first_admin,
     change_user_password,
+    get_public_demo_autofill,
     login_user,
     logout_session,
 )
@@ -189,6 +191,7 @@ def auth_bootstrap_status(current_user: AuthenticatedUser | None = Depends(get_o
         "demo_mode": s.DEMO_MODE,
         "user_count": count_users(),
         "authenticated": current_user is not None,
+        "public_demo": get_public_demo_autofill() if not empty_db else {"enabled": False},
     }
 
 
@@ -261,6 +264,11 @@ def auth_me(user: AuthenticatedUser = Depends(get_current_user)):
 
 @app.post("/api/auth/change-password")
 def auth_change_password(payload: ChangePasswordRequest, user: AuthenticatedUser = Depends(get_current_user)):
+    if is_restricted_public_demo(user):
+        raise HTTPException(
+            status_code=403,
+            detail="Public demonstration account cannot modify credentials.",
+        )
     change_user_password(
         user_id=user.id,
         username=user.username,
@@ -511,16 +519,25 @@ def list_audit(
         bundle = fetch_session_row(session_id)
         if bundle:
             assert_case_access(bundle, user, action="read")
+    public_demo = is_restricted_public_demo(user)
     owner_filter = user.id if user.role == ROLE_OFFICER else None
-    return get_audit_events(session_id=session_id, limit=limit, owner_user_id=owner_filter)
+    return get_audit_events(
+        session_id=session_id,
+        limit=limit,
+        owner_user_id=owner_filter,
+        public_demo_only=public_demo,
+    )
 
 
 @app.get("/api/audit-events/verify")
 def verify_audit_chain(
     check_evidence: bool = Query(True),
-    _user: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN, ROLE_REVIEWER)),
+    user: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN, ROLE_REVIEWER)),
 ):
-    return verify_audit_and_evidence_integrity(check_evidence=check_evidence)
+    return verify_audit_and_evidence_integrity(
+        check_evidence=check_evidence,
+        public_demo_only=is_restricted_public_demo(user),
+    )
 
 
 @app.post("/api/face/challenge")

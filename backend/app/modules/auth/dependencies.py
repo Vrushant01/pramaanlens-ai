@@ -114,8 +114,29 @@ def require_roles(*allowed_roles: str) -> Callable[[AuthenticatedUser], Authenti
     return _dep
 
 
+def is_restricted_public_demo(user: AuthenticatedUser | None) -> bool:
+    """True when authenticated as the restricted public demo visitor outside isolated DEMO_MODE."""
+    return bool(user and user.is_demo and not get_settings().DEMO_MODE)
+
+
 def assert_case_access(bundle: dict[str, Any], user: AuthenticatedUser, *, action: str = "read") -> None:
     """Enforce role and per-case ownership permissions."""
+    if is_restricted_public_demo(user):
+        from app.modules.demo.library import APPROVED_DEMO_FILENAMES
+
+        original_filename = str((bundle.get("session") or {}).get("original_filename") or "")
+        if original_filename not in APPROVED_DEMO_FILENAMES:
+            raise HTTPException(
+                status_code=403,
+                detail="Public demonstration access is restricted to approved fictional specimen cases.",
+            )
+        if action not in ("read", "report"):
+            raise HTTPException(
+                status_code=403,
+                detail="Public demonstration account has read-only inspection permissions.",
+            )
+        return
+
     owner_id = bundle["session"].get("created_by_user_id")
 
     if user.role == ROLE_ADMIN:

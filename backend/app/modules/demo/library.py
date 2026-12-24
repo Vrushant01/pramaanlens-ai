@@ -167,6 +167,30 @@ EXTENDED_SPECIMENS: list[dict[str, Any]] = [
 
 ALL_SCENARIOS: list[dict[str, Any]] = [*DEMO_SCENARIOS, *EXTENDED_SPECIMENS]
 
+APPROVED_DEMO_TEST_FILENAMES: tuple[str, ...] = (
+    "01_passport_consistent_aarav.jpg",
+    "02_passport_mrz_inconsistency_ananya.jpg",
+    "03_passport_expired_vikram.jpg",
+    "04_passport_poor_quality_scan.jpg",
+    "05_passport_synthetic_registry_conflict.jpg",
+    "06_passport_face_match_aarav.jpg",
+    "07_national_id_aadhaar_qr_aarav.png",
+    "08_national_id_aadhaar_expired_doc.png",
+    "09_driving_licence_altered_text.jpg",
+    "10_border_permit_stamp_crossdoc_conflict.png",
+    "11_visa_inconsistent_fields.png",
+    "12_passport_face_mismatch_meera.jpg",
+    "13_tax_id_pan_consistent_aarav.png",
+    "14_passport_inconsistent_fields_elena.jpg",
+)
+
+APPROVED_DEMO_FILENAMES: frozenset[str] = frozenset(
+    {
+        *(item["filename"] for item in ALL_SCENARIOS),
+        *APPROVED_DEMO_TEST_FILENAMES,
+    }
+)
+
 
 def ensure_demo_library(target_dir: Path | None = None) -> Path:
     """Create reproducible realistic demonstration assets and refresh legacy versions automatically."""

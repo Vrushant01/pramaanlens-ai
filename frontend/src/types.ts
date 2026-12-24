@@ -416,6 +416,14 @@ export interface UserPublicItem {
   last_login_at?: string | null;
 }
 
+export interface PublicDemoAutofill {
+  enabled: boolean;
+  username?: string;
+  password?: string;
+  role_label?: string;
+  scope_note?: string;
+}
+
 export interface BootstrapStatus {
   bootstrap_required: boolean;
   web_bootstrap_enabled?: boolean;
@@ -423,6 +431,7 @@ export interface BootstrapStatus {
   demo_mode: boolean;
   user_count: number;
   authenticated?: boolean;
+  public_demo?: PublicDemoAutofill;
 }
 
 export interface HealthStatus {

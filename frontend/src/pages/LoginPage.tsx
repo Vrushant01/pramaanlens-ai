@@ -71,7 +71,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [demoFilledNotice, setDemoFilledNotice] = useState(false);
   const passwordInputRef = useRef<HTMLInputElement | null>(null);
+  const submitButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (isBootstrap && !username) {
@@ -91,6 +93,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setError(null);
     window.requestAnimationFrame(() => {
       passwordInputRef.current?.focus();
+    });
+  };
+
+  const publicDemo = !isBootstrap && !isDemoMode ? bootstrapStatus?.public_demo : undefined;
+  const isPublicDemoAvailable = Boolean(
+    publicDemo?.enabled && publicDemo.username && publicDemo.password
+  );
+
+  const handleFillPublicDemo = () => {
+    if (!publicDemo?.username || !publicDemo.password) return;
+    setUsername(publicDemo.username);
+    setPassword(publicDemo.password);
+    setError(null);
+    setDemoFilledNotice(true);
+    window.requestAnimationFrame(() => {
+      submitButtonRef.current?.focus();
     });
   };
 
@@ -263,6 +281,45 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
               )}
 
+              {/* Restricted Public Demo Autofill Card */}
+              {isPublicDemoAvailable && (
+                <div
+                  className="rounded-xl border border-indigo-200/80 bg-[#F8F8FC] p-3.5 space-y-2.5"
+                  aria-label="Public Demonstration Access"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#4338CA]">
+                      Public Demo Access
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 text-[11px] font-medium text-[#3730A3]">
+                      Read-Only · Fictional Cases
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#60677C] leading-relaxed">
+                    Inspect curated fictional specimens, forensic heatmaps, cross-document checks, and redacted PDF reports.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleFillPublicDemo}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#4338CA]/35 bg-white hover:bg-indigo-50/80 hover:border-[#4338CA] py-2 px-3.5 text-xs sm:text-sm font-semibold text-[#3730A3] shadow-2xs transition-all duration-150 cursor-pointer"
+                  >
+                    <KeyRound className="w-4 h-4 shrink-0 text-[#4338CA]" aria-hidden="true" />
+                    <span>Try Demo — Fill Credentials</span>
+                  </button>
+                  {demoFilledNotice && (
+                    <p
+                      role="status"
+                      className="text-[11px] font-medium text-[#4338CA] flex items-center gap-1.5"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        Credentials autofilled for @{publicDemo?.username}. Click Sign In to Workstation below.
+                      </span>
+                    </p>
+                  )}
+                </div>
+              )}
+
               {error && (
                 <div
                   role="alert"
@@ -391,6 +448,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </div>
 
               <button
+                ref={submitButtonRef}
                 type="submit"
                 disabled={submitting}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#4338CA] hover:bg-[#3730A3] active:translate-y-px py-3 px-5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(67,56,202,0.28)] transition-all duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"

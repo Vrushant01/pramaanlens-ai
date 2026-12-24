@@ -15,6 +15,7 @@ from app.database import (
     fetch_all_audit_rows_asc,
     fetch_all_session_evidence_rows,
     fetch_audit_events,
+    fetch_recent_sessions,
     fetch_session_row,
     record_audit_event,
 )
@@ -39,12 +40,65 @@ def log_audit_event(
     )
 
 
+_REDACTED_PUBLIC_DEMO_EVENT_PREFIXES = (
+    "AUTH_",
+    "USER_",
+    "ADMIN_",
+    "DEMO_ACCOUNTS_",
+    "PUBLIC_DEMO_",
+    "UPLOAD_REJECTED",
+)
+
+
 def get_audit_events(
     session_id: str | None = None,
     limit: int = 50,
     *,
     owner_user_id: str | None = None,
+    public_demo_only: bool = False,
 ) -> list[AuditEventItem]:
+    if public_demo_only:
+        from app.modules.demo.library import APPROVED_DEMO_FILENAMES
+
+        demo_rows = fetch_recent_sessions(limit=200, owner_user_id=None)
+        approved_ids = {
+            r["id"] for r in demo_rows if (r.get("original_filename") or "") in APPROVED_DEMO_FILENAMES
+        }
+        if session_id and session_id not in approved_ids:
+            return []
+        rows = fetch_audit_events(session_id=session_id, limit=max(limit * 4, 200), owner_user_id=None)
+        scoped_items: list[AuditEventItem] = []
+        for r in rows:
+            sid = r.get("session_id")
+            evt_type = str(r.get("event_type") or "")
+            if not sid or sid not in approved_ids:
+                continue
+            if evt_type.startswith(_REDACTED_PUBLIC_DEMO_EVENT_PREFIXES):
+                continue
+            raw_actor = str(r.get("actor") or "")
+            masked_actor = (
+                "system"
+                if raw_actor in ("system", "system_bootstrap", "demo_seeder")
+                else "demo_operator"
+            )
+            scoped_items.append(
+                AuditEventItem(
+                    id=r["id"],
+                    session_id=sid,
+                    event_type=evt_type,
+                    actor=masked_actor,
+                    status=r["status"],
+                    detail=json.loads(r["detail_json"]) if r["detail_json"] else {},
+                    seq_index=r.get("seq_index"),
+                    prev_hash=r.get("prev_hash"),
+                    event_hash=r.get("event_hash"),
+                    created_at=r["created_at"],
+                )
+            )
+            if len(scoped_items) >= limit:
+                break
+        return scoped_items
+
     rows = fetch_audit_events(session_id=session_id, limit=limit, owner_user_id=owner_user_id)
     return [
         AuditEventItem(
@@ -103,6 +157,7 @@ def verify_audit_and_evidence_integrity(
     check_evidence: bool = True,
     single_session_id: str | None = None,
     preloaded_evidence_bytes: bytes | None = None,
+    public_demo_only: bool = False,
 ) -> dict[str, Any]:
     """Verify the SHA-256 audit hash chain and preserved evidence files."""
     rows = fetch_all_audit_rows_asc()
@@ -152,6 +207,12 @@ def verify_audit_and_evidence_integrity(
     evidence_checked = 0
     if check_evidence:
         evidence_rows = fetch_all_session_evidence_rows()
+        if public_demo_only:
+            from app.modules.demo.library import APPROVED_DEMO_FILENAMES
+
+            evidence_rows = [
+                er for er in evidence_rows if (er.get("original_filename") or "") in APPROVED_DEMO_FILENAMES
+            ]
         if single_session_id is not None:
             evidence_rows = [er for er in evidence_rows if er["id"] == single_session_id]
         evidence_checked = len(evidence_rows)
