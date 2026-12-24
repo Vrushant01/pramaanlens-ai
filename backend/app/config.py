@@ -110,8 +110,14 @@ class Settings:
             "true",
             "yes",
         )
-        self.PUBLIC_DEMO_USERNAME: str = os.getenv("VERIDOC_PUBLIC_DEMO_USERNAME", "demo_visitor").strip() or "demo_visitor"
-        self.PUBLIC_DEMO_PASSWORD: str = os.getenv("VERIDOC_PUBLIC_DEMO_PASSWORD", "PramaanDemo-Guest2026!").strip() or "PramaanDemo-Guest2026!"
+        self.PUBLIC_DEMO_ADMIN_USERNAME: str = os.getenv("VERIDOC_PUBLIC_DEMO_ADMIN_USER", "demo_admin").strip() or "demo_admin"
+        self.PUBLIC_DEMO_ADMIN_PASSWORD: str = os.getenv("VERIDOC_PUBLIC_DEMO_ADMIN_PASS", "PramaanDemo-Admin2027!").strip() or "PramaanDemo-Admin2027!"
+        self.PUBLIC_DEMO_OFFICER_USERNAME: str = os.getenv("VERIDOC_PUBLIC_DEMO_OFFICER_USER", "demo_officer").strip() or "demo_officer"
+        self.PUBLIC_DEMO_OFFICER_PASSWORD: str = os.getenv("VERIDOC_PUBLIC_DEMO_OFFICER_PASS", "PramaanDemo-Officer2027!").strip() or "PramaanDemo-Officer2027!"
+        self.PUBLIC_DEMO_REVIEWER_USERNAME: str = os.getenv("VERIDOC_PUBLIC_DEMO_REVIEWER_USER", "demo_reviewer").strip() or "demo_reviewer"
+        self.PUBLIC_DEMO_REVIEWER_PASSWORD: str = os.getenv("VERIDOC_PUBLIC_DEMO_REVIEWER_PASS", "PramaanDemo-Reviewer2027!").strip() or "PramaanDemo-Reviewer2027!"
+        self.PUBLIC_DEMO_USERNAME: str = self.PUBLIC_DEMO_REVIEWER_USERNAME
+        self.PUBLIC_DEMO_PASSWORD: str = self.PUBLIC_DEMO_REVIEWER_PASSWORD
         raw_demo_ids = os.getenv("VERIDOC_PUBLIC_DEMO_CASE_IDS", "").strip()
         self.PUBLIC_DEMO_ALLOWED_CASE_IDS: tuple[str, ...] = tuple(
             cid.strip() for cid in raw_demo_ids.split(",") if cid.strip()

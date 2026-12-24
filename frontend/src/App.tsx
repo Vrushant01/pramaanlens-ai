@@ -131,6 +131,7 @@ const AppWorkspace: React.FC = () => {
             offline={Boolean(workspace.healthError)}
             demoMode={Boolean(workspace.health?.demo_mode)}
             uploadsEnabled={workspace.health?.uploads_enabled ?? true}
+            isPublicDemo={isPublicDemo}
             isAdmin={auth.user.role === 'administrator'}
             hasExistingSessions={workspace.sessions.length > 0}
             onRunDemoSample={workspace.runDemoScenario}
@@ -173,6 +174,7 @@ const AppWorkspace: React.FC = () => {
             sessions={workspace.sessions}
             activeSession={workspace.activeSession}
             userRole={auth.user.role}
+            isPublicDemo={isPublicDemo}
             loading={workspace.loadingWorkspace}
             onOpenCase={handleOpenCase}
             onDeleteCase={workspace.removeCase}
@@ -194,7 +196,7 @@ const AppWorkspace: React.FC = () => {
         )}
 
         {currentPage === 'admin-users' && auth.user.role === 'administrator' && (
-          <AdminUsersPage currentUserId={auth.user.id} />
+          <AdminUsersPage currentUserId={auth.user.id} isPublicDemo={isPublicDemo} />
         )}
       </AppShell>
 

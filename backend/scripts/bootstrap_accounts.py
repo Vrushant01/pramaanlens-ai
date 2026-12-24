@@ -17,7 +17,7 @@ from app.modules.auth.service import (  # noqa: E402
     bootstrap_accounts_from_env,
     bootstrap_first_admin,
     deactivate_public_demo_account,
-    ensure_public_demo_account,
+    ensure_public_demo_accounts,
 )
 
 
@@ -82,23 +82,24 @@ def main() -> int:
             return 1
         if not settings.PUBLIC_DEMO_ENABLED:
             print(
-                "ERROR: Set VERIDOC_PUBLIC_DEMO_ENABLED=1 before provisioning or reactivating the public demo visitor.",
+                "ERROR: Set VERIDOC_PUBLIC_DEMO_ENABLED=1 before provisioning or activating public demo accounts.",
                 file=sys.stderr,
             )
             return 1
         if count_users() == 0:
-            print("ERROR: Bootstrap the primary administrator first before adding the public demo visitor.", file=sys.stderr)
+            print("ERROR: Bootstrap the primary administrator first before adding public demo accounts.", file=sys.stderr)
             return 1
-        demo_user = ensure_public_demo_account()
-        print(f"Public demo visitor ready: '{demo_user['username']}' ({demo_user['id']}, role={demo_user['role']}).")
+        demo_users = ensure_public_demo_accounts()
+        summary = ", ".join(f"{u['username']} ({u['role']})" for u in demo_users)
+        print(f"Public demo accounts ready: {summary}.")
         return 0
 
     if args.deactivate_public_demo:
         deactivated = deactivate_public_demo_account()
         if deactivated:
-            print(f"Deactivated public demo visitor '{deactivated['username']}' ({deactivated['id']}) and revoked sessions.")
+            print("Deactivated public demo showcase accounts and revoked active sessions.")
         else:
-            print("Public demo visitor account not present; nothing to deactivate.")
+            print("No active public demo showcase accounts found; nothing to deactivate.")
         return 0
 
     parser.print_help()

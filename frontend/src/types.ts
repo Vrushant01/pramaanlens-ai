@@ -416,12 +416,16 @@ export interface UserPublicItem {
   last_login_at?: string | null;
 }
 
+export interface PublicDemoAccount {
+  role: UserRole;
+  title: string;
+  username: string;
+  password: string;
+}
+
 export interface PublicDemoAutofill {
   enabled: boolean;
-  username?: string;
-  password?: string;
-  role_label?: string;
-  scope_note?: string;
+  accounts?: PublicDemoAccount[];
 }
 
 export interface BootstrapStatus {

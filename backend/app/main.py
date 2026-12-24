@@ -39,6 +39,7 @@ from app.modules.audit.logger import (
 from app.modules.auth.dependencies import (
     AuthenticatedUser,
     assert_case_access,
+    assert_non_public_demo,
     get_current_user,
     get_optional_user,
     is_restricted_public_demo,
@@ -283,8 +284,8 @@ def auth_change_password(payload: ChangePasswordRequest, user: AuthenticatedUser
 
 
 @app.get("/api/admin/users", response_model=list[UserPublicItem])
-def list_users_endpoint(_admin: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN))):
-    return admin_list_users()
+def list_users_endpoint(admin: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN))):
+    return admin_list_users(public_demo_only=is_restricted_public_demo(admin))
 
 
 @app.post("/api/admin/users", response_model=UserPublicItem, status_code=201)
@@ -292,6 +293,7 @@ def create_user_endpoint(
     payload: AdminCreateUserRequest,
     admin: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN)),
 ):
+    assert_non_public_demo(admin, "Demo Administrator cannot create or modify user accounts.")
     return admin_create_user(
         actor_username=admin.username,
         username=payload.username,
@@ -308,6 +310,7 @@ def update_user_status_endpoint(
     payload: AdminUpdateStatusRequest,
     admin: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN)),
 ):
+    assert_non_public_demo(admin, "Demo Administrator cannot activate or deactivate user accounts.")
     return admin_set_user_status(
         actor_id=admin.id,
         actor_username=admin.username,
@@ -322,6 +325,7 @@ def update_user_role_endpoint(
     payload: AdminUpdateRoleRequest,
     admin: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN)),
 ):
+    assert_non_public_demo(admin, "Demo Administrator cannot reassign user roles.")
     return admin_set_user_role(
         actor_id=admin.id,
         actor_username=admin.username,
@@ -336,6 +340,7 @@ def reset_user_password_endpoint(
     payload: AdminResetPasswordRequest,
     admin: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN)),
 ):
+    assert_non_public_demo(admin, "Demo Administrator cannot reset account passwords.")
     return admin_reset_user_password(
         actor_username=admin.username,
         target_user_id=user_id,
@@ -353,6 +358,7 @@ async def create_screening(
     comparison_face: UploadFile | None = File(None),
     user: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN, ROLE_OFFICER)),
 ):
+    assert_non_public_demo(user, "Public demonstration accounts cannot submit new document uploads.")
     return await process_document_upload(
         document,
         doc_category_hint=doc_category_hint,
@@ -490,6 +496,7 @@ def trigger_demo_sample(
     sample_id: str,
     user: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN, ROLE_OFFICER)),
 ):
+    assert_non_public_demo(user, "Public demonstration accounts cannot mutate seeded showcase cases.")
     return run_demo_sample(sample_id, current_user=user)
 
 
@@ -498,6 +505,7 @@ def trigger_demo_load_all(
     payload: DemoActionRequest | None = None,
     user: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN)),
 ):
+    assert_non_public_demo(user, "Demo Administrator cannot reload or modify seeded showcase cases.")
     return load_demo_library_pack(confirm=bool(payload and payload.confirm), current_user=user)
 
 
@@ -506,6 +514,7 @@ def trigger_demo_reset(
     payload: DemoActionRequest | None = None,
     user: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN)),
 ):
+    assert_non_public_demo(user, "Demo Administrator cannot reset the shared showcase database.")
     return reset_demo_workspace(confirm=bool(payload and payload.confirm), current_user=user)
 
 
@@ -520,7 +529,7 @@ def list_audit(
         if bundle:
             assert_case_access(bundle, user, action="read")
     public_demo = is_restricted_public_demo(user)
-    owner_filter = user.id if user.role == ROLE_OFFICER else None
+    owner_filter = None if public_demo else (user.id if user.role == ROLE_OFFICER else None)
     return get_audit_events(
         session_id=session_id,
         limit=limit,
@@ -543,8 +552,9 @@ def verify_audit_chain(
 @app.post("/api/face/challenge")
 def start_face_challenge(
     timeout_seconds: int = Query(20, ge=5, le=60),
-    _user: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN, ROLE_OFFICER)),
+    user: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN, ROLE_OFFICER)),
 ):
+    assert_non_public_demo(user, "Public demonstration accounts cannot create face-capture challenges.")
     return create_challenge(timeout_seconds=timeout_seconds)
 
 
@@ -554,8 +564,9 @@ async def check_face_challenge(
     cancelled: bool = Form(False),
     baseline_frame: UploadFile | None = File(None),
     challenge_frame: UploadFile | None = File(None),
-    _user: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN, ROLE_OFFICER)),
+    user: AuthenticatedUser = Depends(require_roles(ROLE_ADMIN, ROLE_OFFICER)),
 ):
+    assert_non_public_demo(user, "Public demonstration accounts cannot evaluate face-capture challenges.")
     base_bgr = None
     chal_bgr = None
     if not cancelled:

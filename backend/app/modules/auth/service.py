@@ -327,8 +327,17 @@ def change_user_password(
 # --- Administrator User Management ---
 
 
-def admin_list_users() -> list[dict[str, Any]]:
-    return [_format_user_public(u) for u in list_all_users()]
+def admin_list_users(*, public_demo_only: bool = False) -> list[dict[str, Any]]:
+    rows = list_all_users()
+    if public_demo_only:
+        settings = get_settings()
+        allowed_usernames = {
+            settings.PUBLIC_DEMO_ADMIN_USERNAME.strip().lower(),
+            settings.PUBLIC_DEMO_OFFICER_USERNAME.strip().lower(),
+            settings.PUBLIC_DEMO_REVIEWER_USERNAME.strip().lower(),
+        }
+        rows = [u for u in rows if bool(u.get("is_demo", 0)) and u["username"] in allowed_usernames]
+    return [_format_user_public(u) for u in rows]
 
 
 def admin_create_user(
@@ -439,85 +448,137 @@ def admin_reset_user_password(
     return {"status": "password_reset", "username": target["username"], "must_change_password": True}
 
 
-def ensure_public_demo_account() -> dict[str, Any] | None:
-    """Create or verify the dedicated restricted public demo visitor account (`demo_visitor`)."""
+def _public_demo_role_specs() -> list[tuple[str, str, str, str, str]]:
+    settings = get_settings()
+    return [
+        (
+            settings.PUBLIC_DEMO_ADMIN_USERNAME.strip().lower(),
+            "Demo Administrator (Showcase)",
+            ROLE_ADMIN,
+            "Administrator",
+            settings.PUBLIC_DEMO_ADMIN_PASSWORD,
+        ),
+        (
+            settings.PUBLIC_DEMO_OFFICER_USERNAME.strip().lower(),
+            "Demo Screening Officer (Showcase)",
+            ROLE_OFFICER,
+            "Screening Officer",
+            settings.PUBLIC_DEMO_OFFICER_PASSWORD,
+        ),
+        (
+            settings.PUBLIC_DEMO_REVIEWER_USERNAME.strip().lower(),
+            "Demo Reviewer (Showcase)",
+            ROLE_REVIEWER,
+            "Reviewer",
+            settings.PUBLIC_DEMO_REVIEWER_PASSWORD,
+        ),
+    ]
+
+
+def ensure_public_demo_accounts() -> list[dict[str, Any]]:
+    """Create or verify the three dedicated restricted public demo showcase accounts."""
     settings = get_settings()
     if settings.DEMO_MODE or not settings.PUBLIC_DEMO_ENABLED:
-        return None
-    uname = settings.PUBLIC_DEMO_USERNAME.strip().lower()
-    if len(uname) < 3:
-        raise ValueError("PUBLIC_DEMO_USERNAME must be at least 3 characters.")
-    validate_password_strength(settings.PUBLIC_DEMO_PASSWORD)
+        return []
 
-    existing = fetch_user_by_username(uname)
-    if existing:
-        if not bool(existing.get("is_demo", 0)):
-            raise ValueError(f"Refusing to repurpose non-demo user '{uname}' as public demo visitor.")
-        if existing["role"] != ROLE_REVIEWER:
-            update_user_role_row(existing["id"], ROLE_REVIEWER)
-        if not bool(existing.get("is_active", 0)):
-            update_user_status_row(existing["id"], True)
-        if not verify_password(settings.PUBLIC_DEMO_PASSWORD, existing["password_hash"]) or bool(
-            existing.get("must_change_password", 0)
-        ):
-            update_user_password_row(
-                existing["id"],
-                hash_password(settings.PUBLIC_DEMO_PASSWORD),
+    provisioned: list[dict[str, Any]] = []
+    for uname, full_name, role, _title, pw in _public_demo_role_specs():
+        if len(uname) < 3:
+            raise ValueError(f"Public demo username '{uname}' must be at least 3 characters.")
+        validate_password_strength(pw)
+        existing = fetch_user_by_username(uname)
+        if existing:
+            if not bool(existing.get("is_demo", 0)):
+                raise ValueError(f"Refusing to repurpose non-demo user '{uname}' as public demo account.")
+            if existing["role"] != role:
+                update_user_role_row(existing["id"], role)
+            if not bool(existing.get("is_active", 0)):
+                update_user_status_row(existing["id"], True)
+            if not verify_password(pw, existing["password_hash"]) or bool(existing.get("must_change_password", 0)):
+                update_user_password_row(existing["id"], hash_password(pw), must_change_password=False)
+            refreshed = fetch_user_by_id(existing["id"]) or existing
+            provisioned.append(_format_user_public(refreshed))
+        else:
+            created = create_user_row(
+                user_id=f"USR-{uuid.uuid4().hex[:10].upper()}",
+                username=uname,
+                full_name=full_name,
+                role=role,
+                password_hash=hash_password(pw),
+                is_active=True,
                 must_change_password=False,
+                is_demo=True,
             )
-        refreshed = fetch_user_by_id(existing["id"]) or existing
-        return _format_user_public(refreshed)
+            log_audit_event(
+                event_type="PUBLIC_DEMO_ACCOUNT_PROVISIONED",
+                actor="system_bootstrap",
+                status="success",
+                detail={"username": created["username"], "role": created["role"], "restricted_public_demo": True},
+            )
+            provisioned.append(_format_user_public(created))
+    return provisioned
 
-    created = create_user_row(
-        user_id=f"USR-{uuid.uuid4().hex[:10].upper()}",
-        username=uname,
-        full_name="Public Demo Visitor (Read-Only)",
-        role=ROLE_REVIEWER,
-        password_hash=hash_password(settings.PUBLIC_DEMO_PASSWORD),
-        is_active=True,
-        must_change_password=False,
-        is_demo=True,
-    )
-    log_audit_event(
-        event_type="PUBLIC_DEMO_ACCOUNT_PROVISIONED",
-        actor="system_bootstrap",
-        status="success",
-        detail={"username": created["username"], "role": created["role"], "restricted_read_only": True},
-    )
-    return _format_user_public(created)
+
+def ensure_public_demo_account() -> dict[str, Any] | None:
+    """Backwards-compatible helper returning the primary Reviewer public demo account."""
+    accounts = ensure_public_demo_accounts()
+    for acct in accounts:
+        if acct["role"] == ROLE_REVIEWER:
+            return acct
+    return accounts[0] if accounts else None
 
 
 def get_public_demo_autofill() -> dict[str, Any]:
-    """Return intentionally public restricted demo visitor credentials when provisioned and enabled."""
+    """Return intentionally public restricted demo showcase credentials when provisioned and enabled."""
     settings = get_settings()
     if settings.DEMO_MODE or not settings.PUBLIC_DEMO_ENABLED:
         return {"enabled": False}
-    uname = settings.PUBLIC_DEMO_USERNAME.strip().lower()
-    row = fetch_user_by_username(uname)
-    if not row or not bool(row.get("is_active", 0)) or not bool(row.get("is_demo", 0)):
+
+    accounts: list[dict[str, str]] = []
+    for uname, _full_name, role, title, pw in _public_demo_role_specs():
+        row = fetch_user_by_username(uname)
+        if row and bool(row.get("is_active", 0)) and bool(row.get("is_demo", 0)) and row["role"] == role:
+            accounts.append(
+                {
+                    "role": role,
+                    "title": title,
+                    "username": row["username"],
+                    "password": pw,
+                }
+            )
+    if not accounts:
         return {"enabled": False}
     return {
         "enabled": True,
-        "username": row["username"],
-        "password": settings.PUBLIC_DEMO_PASSWORD,
-        "role_label": "Restricted Public Demo Visitor (Read-Only)",
-        "scope_note": "Prefills restricted demo credentials for curated fictional specimen inspection only.",
+        "accounts": accounts,
     }
 
 
 def deactivate_public_demo_account() -> dict[str, Any] | None:
-    """Deactivate the public demo visitor account and revoke all its active sessions."""
+    """Deactivate all public demo showcase accounts and revoke their active sessions."""
     settings = get_settings()
-    uname = settings.PUBLIC_DEMO_USERNAME.strip().lower()
-    existing = fetch_user_by_username(uname)
-    if not existing or not bool(existing.get("is_demo", 0)):
-        return None
-    updated = update_user_status_row(existing["id"], False)
-    revoke_user_auth_sessions(existing["id"])
-    log_audit_event(
-        event_type="PUBLIC_DEMO_ACCOUNT_DEACTIVATED",
-        actor="system_bootstrap",
-        status="success",
-        detail={"username": existing["username"]},
-    )
-    return _format_user_public(updated)  # type: ignore[arg-type]
+    usernames = [
+        settings.PUBLIC_DEMO_ADMIN_USERNAME.strip().lower(),
+        settings.PUBLIC_DEMO_OFFICER_USERNAME.strip().lower(),
+        settings.PUBLIC_DEMO_REVIEWER_USERNAME.strip().lower(),
+        "demo_visitor",
+    ]
+    last_deactivated: dict[str, Any] | None = None
+    seen: set[str] = set()
+    for uname in usernames:
+        if not uname or uname in seen:
+            continue
+        seen.add(uname)
+        existing = fetch_user_by_username(uname)
+        if not existing or not bool(existing.get("is_demo", 0)):
+            continue
+        updated = update_user_status_row(existing["id"], False)
+        revoke_user_auth_sessions(existing["id"])
+        log_audit_event(
+            event_type="PUBLIC_DEMO_ACCOUNT_DEACTIVATED",
+            actor="system_bootstrap",
+            status="success",
+            detail={"username": existing["username"]},
+        )
+        last_deactivated = _format_user_public(updated)  # type: ignore[arg-type]
+    return last_deactivated

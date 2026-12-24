@@ -117,8 +117,17 @@ def require_roles(*allowed_roles: str) -> Callable[[AuthenticatedUser], Authenti
 
 
 def is_restricted_public_demo(user: AuthenticatedUser | None) -> bool:
-    """True when authenticated as the restricted public demo visitor outside isolated DEMO_MODE."""
+    """True when authenticated as a restricted public demo showcase account outside isolated DEMO_MODE."""
     return bool(user and user.is_demo and not get_settings().DEMO_MODE)
+
+
+def assert_non_public_demo(
+    user: AuthenticatedUser,
+    detail: str = "Public demonstration accounts cannot perform write or administrative mutations.",
+) -> None:
+    """Reject destructive, administrative, or case-mutating endpoints for public demo accounts."""
+    if is_restricted_public_demo(user):
+        raise HTTPException(status_code=403, detail=detail)
 
 
 def assert_case_access(bundle: dict[str, Any], user: AuthenticatedUser, *, action: str = "read") -> None:

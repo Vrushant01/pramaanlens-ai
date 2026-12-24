@@ -14,6 +14,7 @@ interface CasesPageProps {
   sessions: ScreeningSummary[];
   activeSession: ScreeningSession | null;
   userRole: UserRole;
+  isPublicDemo?: boolean;
   loading: boolean;
   onOpenCase: (sessionId: string) => Promise<void>;
   onDeleteCase: (sessionId: string) => Promise<void>;
@@ -24,12 +25,13 @@ export const CasesPage: React.FC<CasesPageProps> = ({
   sessions,
   activeSession,
   userRole,
+  isPublicDemo = false,
   loading,
   onOpenCase,
   onDeleteCase,
   onNavigate,
 }) => {
-  const canCreateOrDelete = userRole === 'administrator' || userRole === 'screening_officer';
+  const canCreateOrDelete = !isPublicDemo && (userRole === 'administrator' || userRole === 'screening_officer');
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [riskFilter, setRiskFilter] = useState('ALL');

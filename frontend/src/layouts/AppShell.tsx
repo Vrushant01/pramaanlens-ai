@@ -339,7 +339,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <div className="px-3.5 py-2.5 border-b border-[#E6E5EF] bg-[#F8F8FC]">
                     <div className="font-semibold text-[#1C2030] truncate">{user.full_name}</div>
                     <div className="font-mono text-[12px] text-[#60677C] mt-0.5">
-                      @{user.username} · {isPublicDemo ? 'Public Demo (Read-Only)' : formatStatusLabel(user.role)}
+                      @{user.username} · {formatStatusLabel(user.role)}{isPublicDemo ? ' (Demo)' : ''}
                     </div>
                   </div>
                   {!isPublicDemo && (

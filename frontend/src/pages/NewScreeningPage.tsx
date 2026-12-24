@@ -29,6 +29,7 @@ interface NewScreeningPageProps {
   offline: boolean;
   demoMode?: boolean;
   uploadsEnabled?: boolean;
+  isPublicDemo?: boolean;
   isAdmin: boolean;
   hasExistingSessions: boolean;
   onRunDemoSample: (sampleId: string) => Promise<ScreeningSession>;
@@ -55,6 +56,7 @@ export const NewScreeningPage: React.FC<NewScreeningPageProps> = ({
   demoSamples, reconnect, offline,
   demoMode = false,
   uploadsEnabled = true,
+  isPublicDemo = false,
   isAdmin,
   hasExistingSessions,
   onRunDemoSample,
@@ -63,7 +65,7 @@ export const NewScreeningPage: React.FC<NewScreeningPageProps> = ({
   onNavigate,
 }) => {
   const [docFile, setDocFile] = useState<File | null>(null);
-  const hosted = import.meta.env.VITE_RENDER_DEMO === '1' || !uploadsEnabled;
+  const hosted = import.meta.env.VITE_RENDER_DEMO === '1' || !uploadsEnabled || isPublicDemo;
   const [source, setSource] = useState<'samples' | 'upload' | null>(null);
   const samples = hosted || (source ? source === 'samples' : demoMode);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
@@ -316,7 +318,9 @@ export const NewScreeningPage: React.FC<NewScreeningPageProps> = ({
     <div className="space-y-4">
       {hosted && (
         <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-2.5 text-xs text-indigo-950">
-          Hosted specimen mode active · Intake is restricted to authorized accounts and bundled fictional specimens.
+          {isPublicDemo
+            ? 'Public demonstration mode active · Sample catalog preview enabled; pre-screened fictional cases are preserved in Case Management.'
+            : 'Hosted specimen mode active · Intake is restricted to authorized accounts and bundled fictional specimens.'}
         </div>
       )}
       {!hosted && (
@@ -756,9 +760,10 @@ export const NewScreeningPage: React.FC<NewScreeningPageProps> = ({
                         </details>
                         <button
                           type="button"
-                          disabled={isBusy || offline}
+                          disabled={isPublicDemo || isBusy || offline}
+                          title={isPublicDemo ? 'Public demo preserves seeded screening records cleanly.' : undefined}
                           onClick={() => void handleRunDemoCard(sample.id)}
-                          className="shrink-0 py-1.5 px-3 rounded-lg bg-indigo-700 hover:bg-indigo-800 disabled:bg-[#CDD0DE] text-white text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          className="shrink-0 py-1.5 px-3 rounded-lg bg-indigo-700 hover:bg-indigo-800 disabled:bg-[#CDD0DE] text-white text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors"
                         >
                           <Play className="w-3 h-3" aria-hidden="true" />
                           {demoRunningId === sample.id ? 'Running…' : 'Screen'}

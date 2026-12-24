@@ -15,9 +15,10 @@ import type { UserPublicItem, UserRole } from '../types';
 
 interface AdminUsersPageProps {
   currentUserId: string;
+  isPublicDemo?: boolean;
 }
 
-export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ currentUserId }) => {
+export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ currentUserId, isPublicDemo = false }) => {
   const [users, setUsers] = useState<UserPublicItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -137,6 +138,12 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ currentUserId })
 
   return (
     <div className="space-y-4 text-xs">
+      {isPublicDemo && (
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-[#3730A3]">
+          Demonstration Administrator showcase: directory lists public demonstration accounts only. Creating, updating,
+          deactivating, or resetting accounts is disabled.
+        </div>
+      )}
       {error && (
         <div role="alert" className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-[#B91C1C]">
           {error}
@@ -225,8 +232,8 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ currentUserId })
             </div>
             <button
               type="submit"
-              disabled={creating}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#4338CA] hover:bg-[#3730A3] py-2.5 px-3 font-semibold text-white cursor-pointer disabled:opacity-50 transition-colors"
+              disabled={creating || isPublicDemo}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#4338CA] hover:bg-[#3730A3] py-2.5 px-3 font-semibold text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
               {creating ? 'Creating Account...' : 'Create Account'}
@@ -287,7 +294,7 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ currentUserId })
                         <td className="py-2.5 px-2">
                           <select
                             aria-label={`Role for ${u.username}`}
-                            disabled={isSelf}
+                            disabled={isSelf || isPublicDemo}
                             value={u.role}
                             onChange={(e) => void handleRoleChange(u, e.target.value as UserRole)}
                             className="max-w-[132px] rounded-lg border border-[#CDD0DE] bg-white px-2 py-1 text-xs disabled:opacity-60"
@@ -311,18 +318,19 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ currentUserId })
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
+                              disabled={isPublicDemo}
                               onClick={() => {
                                 setResetTarget(u);
                                 setTempPassword('');
                               }}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#CDD0DE] bg-white px-2 py-1 text-[12px] font-medium text-[#1C2030] hover:bg-[#F8F8FC] cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#CDD0DE] bg-white px-2 py-1 text-[12px] font-medium text-[#1C2030] hover:bg-[#F8F8FC] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                             >
                               <KeyRound className="w-3 h-3 text-[#4338CA]" aria-hidden="true" />
                               Reset PW
                             </button>
                             <button
                               type="button"
-                              disabled={isSelf && u.is_active}
+                              disabled={isPublicDemo || (isSelf && u.is_active)}
                               onClick={() => void handleToggleStatus(u)}
                               className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[12px] font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                                 u.is_active
