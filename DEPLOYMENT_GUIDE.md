@@ -1,4 +1,4 @@
-# DEPLOYMENT GUIDE — PramaanLens AI V2 (Local, Supabase & Render Docker)
+# DEPLOYMENT GUIDE — PramaanLens AI (Local, Supabase & Render Docker)
 
 **Architecture:** Single-container Render Web Service (FastAPI serving built React `dist/` on the same origin) backed by **Supabase PostgreSQL** and **private Supabase Storage**.
 
@@ -14,7 +14,7 @@ flowchart LR
 
 ## 1. Local Development Startup (SQLite or Supabase)
 
-- **Automated Setup:** Run `.\setup.bat` from `PramaanLens_AI_V2\` (creates `backend\.venv`, installs `backend\requirements.txt`, downloads/verifies `YuNet`+`SFace` ONNX models, generates demo assets, installs `frontend\node_modules`).
+- **Automated Setup:** Run `.\setup.bat` from the repository root (creates `backend\.venv`, installs `backend\requirements.txt`, downloads/verifies `YuNet`+`SFace` ONNX models, generates demo assets, installs `frontend\node_modules`).
 - **Start Local SQLite Mode (default):**
   - Backend: `cd backend && .\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000`
   - Frontend: `npm --prefix frontend run dev` (proxies `/api` to `http://127.0.0.1:8000`)

@@ -1,6 +1,6 @@
-# SECURITY & PRIVACY REVIEW — PramaanLens AI V2
+# SECURITY & PRIVACY REVIEW — PramaanLens AI
 
-**Project:** PramaanLens AI — Document Intelligence & Forensics (`V2`)  
+**Project:** PramaanLens AI — Document Intelligence & Forensics  
 **Audit Date:** 2026-12-24 (`Phase 19B`)  
 **Scope:** Full-stack audit covering React 19 frontend, FastAPI backend, local SQLite mode, live Supabase PostgreSQL + private Storage mode, and single-origin Render Linux Docker container (`Dockerfile.render` + `deploy/render/hosted.py`).
 

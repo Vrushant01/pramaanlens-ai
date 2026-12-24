@@ -1,6 +1,6 @@
 # Supabase Free-Plan Configuration & Migration Guide
 
-PramaanLens AI V2 supports two storage modes without altering any existing local private SQLite database:
+PramaanLens AI supports two storage modes without altering any existing local private SQLite database:
 
 1. **Local SQLite Mode (`PRAMAAN_STORAGE_BACKEND=sqlite`, default)**  
    Stores relational state in `backend/data/veridoc.db` and preserved evidence/heatmaps on local disk (`backend/data/evidence`, `backend/data/forensics`).
@@ -47,7 +47,7 @@ Open **SQL Editor** in your Supabase Dashboard (or run via `psql "$SUPABASE_DB_U
 
 ## Step 3 — Configure Server-Side Environment Variables
 
-In `PramaanLens_AI_V2/.env` (or `PramaanLens_AI_V2/backend/.env`, never committed to Git):
+In `.env` at the repository root (or `backend/.env`, never committed to Git):
 
 ```env
 PRAMAAN_STORAGE_BACKEND=supabase

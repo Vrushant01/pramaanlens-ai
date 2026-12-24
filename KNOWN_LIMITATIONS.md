@@ -1,9 +1,9 @@
-# KNOWN LIMITATIONS — PramaanLens AI V2
+# KNOWN LIMITATIONS — PramaanLens AI
 
 **Project:** PramaanLens AI — Document Intelligence & Forensics  
 **Last Verified:** 2026-12-24 (`Phase 19B`)  
 
-This document states verified technical, operational, and security boundaries of PramaanLens AI V2 accurately without omission.
+This document states verified technical, operational, and security boundaries of PramaanLens AI accurately without omission.
 
 ---
 

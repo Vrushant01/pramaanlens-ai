@@ -1,8 +1,8 @@
-# PramaanLens AI — Document Intelligence & Forensics (`V2`)
+# PramaanLens AI — Document Intelligence & Forensics
 
 > **Verify with intelligence. Review with confidence.**  
 > **HACK-A-THRONE 2027 · MSU Baroda · Problem Statement 8**  
-> **License:** MIT ([LICENSE](LICENSE)) · Clean-room original implementation (`v2.0.0`)
+> **License:** MIT ([LICENSE](LICENSE)) · Clean-room original implementation · [GitHub Repository](https://github.com/Vrushant01/pramaanlens-ai)
 
 **Use fictional specimen documents only.** The `0–100` review-priority score combines heuristic and deterministic signals to help human operators prioritize manual inspection. It does **not** estimate fraud probability, verify government PKI signatures, or replace human judgment.
 
@@ -59,6 +59,6 @@ Upload-ready `SPECIMEN — NOT VALID` test images across all 6 document categori
 - **Supabase & Render Deployment Guide:** [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)
 - **Known Limitations:** [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)
 - **Test Verification Report:** [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md)
-- **Phase 19A Final Audit Report:** [PHASE_19A_FINAL_AUDIT_REPORT.md](PHASE_19A_FINAL_AUDIT_REPORT.md)
+- **Production & Docker Verification Report:** [PHASE_19B_REPORT.md](PHASE_19B_REPORT.md)
 - **Supabase Setup Details:** [SUPABASE_SETUP.md](SUPABASE_SETUP.md)
 - **Third-Party Licenses:** [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

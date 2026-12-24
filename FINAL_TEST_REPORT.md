@@ -1,8 +1,8 @@
-# FINAL TEST REPORT — PramaanLens AI V2 (`Phase 19B`)
+# FINAL TEST REPORT — PramaanLens AI (`Phase 19B`)
 
-**Project:** PramaanLens AI — Document Intelligence & Forensics (`V2`)  
+**Project:** PramaanLens AI — Document Intelligence & Forensics  
 **Verification Date:** 2026-12-24  
-**Workspace:** `E:\study\hackathon\hack a throne 2026\final\PramaanLens_AI_V2`
+**Repository:** [https://github.com/Vrushant01/pramaanlens-ai](https://github.com/Vrushant01/pramaanlens-ai)
 
 ---
 

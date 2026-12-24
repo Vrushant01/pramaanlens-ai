@@ -145,7 +145,7 @@ def health(current_user: AuthenticatedUser | None = Depends(get_optional_user)):
         "tagline": s.APP_TAGLINE,
         "app": f"{s.APP_DISPLAY_NAME} — {s.APP_SUBTITLE}",
         "version": s.APP_VERSION,
-        "phase": "Phase 15 — PramaanLens AI V2",
+        "phase": "PramaanLens AI",
         "demo_mode": s.DEMO_MODE,
         "uploads_enabled": os.getenv("PRAMAAN_HOSTED_SPECIMEN_ONLY", "0").strip().lower() not in ("1", "true", "yes"),
         "storage_backend": s.STORAGE_BACKEND,
