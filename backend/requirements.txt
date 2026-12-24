@@ -1,0 +1,14 @@
+fastapi==0.168.4
+uvicorn[standard]==0.32.1
+python-multipart==0.0.37
+pydantic==2.10.3
+opencv-python==4.10.0.84
+pillow>=11.0.0
+numpy>=2.1.0,<3.0.0
+rapidocr-onnxruntime==1.4.3
+onnxruntime==1.20.1
+reportlab==5.2.0
+argon2-cffi==25.1.0
+psycopg[binary]>=3.2.0
+pytest==9.2.0
+httpx==0.28.1

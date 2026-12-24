@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: pramaanlens-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PRAMAAN_STORAGE_BACKEND
+        value: supabase
+      - key: VERIDOC_COOKIE_SECURE
+        value: "1"
+      - key: VERIDOC_ALLOW_WEB_BOOTSTRAP
+        value: "0"
+      - key: VERIDOC_DEMO_MODE
+        value: "0"
+      - key: PRAMAAN_HOSTED_ALLOW_UPLOADS
+        value: "0"
+      - key: SUPABASE_EVIDENCE_BUCKET
+        value: pramaanlens-evidence
+      - key: SUPABASE_FORENSICS_BUCKET
+        value: pramaanlens-forensics
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_DB_URL
+        sync: false

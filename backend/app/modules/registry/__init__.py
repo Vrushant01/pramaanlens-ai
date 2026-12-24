@@ -1,0 +1,1 @@
+"""Synthetic Demonstration Registry module."""

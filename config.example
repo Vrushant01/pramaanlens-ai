@@ -1,0 +1,48 @@
+# Example environment configuration for PramaanLens AI.
+# Copy this file to `.env` in the project root (or `backend/.env`) — config.py loads `.env` defaults
+# automatically at startup without overriding explicit shell variables or pytest overrides.
+# Never commit real passwords or `.env` files to version control.
+VERIDOC_BRAND_NAME=PramaanLens AI
+VERIDOC_DATA_DIR=
+VERIDOC_DB_PATH=
+VERIDOC_DEMO_MODE=0
+
+# First-run bootstrap & TLS session security:
+# Keep VERIDOC_ALLOW_WEB_BOOTSTRAP=1 only on trusted localhost setups.
+# For any shared/reverse-proxy deployment, set VERIDOC_ALLOW_WEB_BOOTSTRAP=0 and provision admin via
+# `backend/scripts/bootstrap_accounts.py --admin` or PRAMAAN_BOOTSTRAP_ADMIN_* BEFORE opening traffic.
+VERIDOC_ALLOW_WEB_BOOTSTRAP=1
+# Set VERIDOC_COOKIE_SECURE=1 when terminating TLS/HTTPS behind a reverse proxy (Nginx/Caddy)
+VERIDOC_COOKIE_SECURE=0
+
+# Session TTL and SQLite login rate-limit windows
+VERIDOC_SESSION_TTL_MINUTES=480
+VERIDOC_LOGIN_MAX_ATTEMPTS=5
+VERIDOC_LOGIN_WINDOW_SEC=300
+VERIDOC_LOGIN_LOCKOUT_SEC=180
+
+# Bounded upload & reverse-proxy sizing guidance:
+# Recommended reverse-proxy cap: client_max_body_size 12m (or slightly above MAX_UPLOAD_MB); proxy_read_timeout 60s
+MAX_UPLOAD_MB=10
+MAX_IMAGE_PIXELS=40000000
+ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+
+# Storage Backend ("sqlite" for local workstation operation, "supabase" for hosted PostgreSQL + private buckets)
+PRAMAAN_STORAGE_BACKEND=sqlite
+
+# Server-side-only Supabase configuration (only required when PRAMAAN_STORAGE_BACKEND=supabase)
+# NEVER prefix these with VITE_ or expose them to the browser frontend.
+# SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+# SUPABASE_SERVICE_ROLE_KEY=your-server-side-service-role-key
+# SUPABASE_DB_URL=postgresql://postgres.YOUR_PROJECT_REF:YOUR_DB_PASSWORD@aws-0-REGION.pooler.supabase.com:6543/postgres?sslmode=require
+# SUPABASE_EVIDENCE_BUCKET=pramaanlens-evidence
+# SUPABASE_FORENSICS_BUCKET=pramaanlens-forensics
+# PRAMAAN_AUTO_MIGRATE=0
+
+# Optional non-interactive bootstrap / isolated demo overrides (set strong local passwords manually)
+# PRAMAAN_BOOTSTRAP_ADMIN_USER=
+# PRAMAAN_BOOTSTRAP_ADMIN_NAME=
+# PRAMAAN_BOOTSTRAP_ADMIN_PASS=
+# PRAMAAN_DEMO_ADMIN_PASS=
+# PRAMAAN_DEMO_OFFICER_PASS=
+# PRAMAAN_DEMO_REVIEWER_PASS=

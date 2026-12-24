@@ -1,0 +1,155 @@
+TEST 512 MiB
+demo_consistent_baseline 15.75 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 0
+demo_inconsistent_fields 7.76 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+demo_expired_document 14.54 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+demo_poor_quality 2.37 NO_TEXT_DETECTED INCONCLUSIVE NOT_RUN 55
+demo_registry_conflict 5.16 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+demo_face_comparison 6.12 SUCCESS NO_STRONG_ANOMALIES MATCH_CANDIDATE 0
+specimen_aadhaar_valid 12.17 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 0
+specimen_visa_valid 12.42 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 0
+specimen_dl_text_altered 7.99 SUCCESS ANOMALIES_DETECTED NOT_RUN 65
+specimen_permit_stamp_anomaly 9.94 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+specimen_passport_portrait_replaced 9.98 SUCCESS ANOMALIES_DETECTED NOT_RUN 65
+specimen_face_mismatch 5.65 SUCCESS NO_STRONG_ANOMALIES MISMATCH_CANDIDATE 80
+Comparison CONSISTENT 3 0
+Comparison INCONSISTENT 1 2
+12/12, 2/2, PDF, cookies, CSRF, RBAC and intake restrictions OK
+memory.max
+536870912
+memory.swap.max
+0
+memory.current
+212283392
+memory.peak
+376696832
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max
+100000 100000
+Replacement: 12 persisted cases, image and audit chain OK
+memory.max
+536870912
+memory.swap.max
+0
+memory.current
+100147200
+memory.peak
+167313408
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max
+100000 100000
+
+TEST 1024 MiB
+demo_consistent_baseline 15.9 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 0
+demo_inconsistent_fields 7.67 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+demo_expired_document 14.29 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+demo_poor_quality 2.29 NO_TEXT_DETECTED INCONCLUSIVE NOT_RUN 55
+demo_registry_conflict 5.31 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+demo_face_comparison 6.29 SUCCESS NO_STRONG_ANOMALIES MATCH_CANDIDATE 0
+specimen_aadhaar_valid 12.04 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 0
+specimen_visa_valid 12.48 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 0
+specimen_dl_text_altered 8.04 SUCCESS ANOMALIES_DETECTED NOT_RUN 65
+specimen_permit_stamp_anomaly 10.0 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+specimen_passport_portrait_replaced 9.9 SUCCESS ANOMALIES_DETECTED NOT_RUN 65
+specimen_face_mismatch 5.66 SUCCESS NO_STRONG_ANOMALIES MISMATCH_CANDIDATE 80
+Comparison CONSISTENT 3 0
+Comparison INCONSISTENT 1 2
+12/12, 2/2, PDF, cookies, CSRF, RBAC and intake restrictions OK
+memory.max
+1073741824
+memory.swap.max
+0
+memory.current
+212094976
+memory.peak
+376426496
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max
+100000 100000
+Replacement: 12 persisted cases, image and audit chain OK
+memory.max
+1073741824
+memory.swap.max
+0
+memory.current
+100229120
+memory.peak
+167256064
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max
+100000 100000
+
+TEST 476 MiB
+demo_consistent_baseline 14.91 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 0
+demo_inconsistent_fields 5.32 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+demo_expired_document 12.49 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+demo_poor_quality 1.79 NO_TEXT_DETECTED INCONCLUSIVE NOT_RUN 55
+demo_registry_conflict 4.17 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+demo_face_comparison 4.76 SUCCESS NO_STRONG_ANOMALIES MATCH_CANDIDATE 0
+specimen_aadhaar_valid 11.2 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 0
+specimen_visa_valid 14.54 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 0
+specimen_dl_text_altered 8.3 SUCCESS ANOMALIES_DETECTED NOT_RUN 65
+specimen_permit_stamp_anomaly 11.99 SUCCESS NO_STRONG_ANOMALIES NOT_RUN 65
+specimen_passport_portrait_replaced 10.55 SUCCESS ANOMALIES_DETECTED NOT_RUN 65
+specimen_face_mismatch 4.94 SUCCESS NO_STRONG_ANOMALIES MISMATCH_CANDIDATE 80
+Comparison CONSISTENT 3 0
+Comparison INCONSISTENT 1 2
+12/12, 2/2, PDF, cookies, CSRF, RBAC and intake restrictions OK
+memory.max
+499122176
+memory.swap.max
+0
+memory.current
+212332544
+memory.peak
+376565760
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max
+100000 100000
+Replacement: 12 persisted cases, image and audit chain OK
+memory.max
+499122176
+memory.swap.max
+0
+memory.current
+100388864
+memory.peak
+166514688
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max
+100000 100000

@@ -1,0 +1,271 @@
+@import "tailwindcss";
+
+:root {
+  --vd-nav-bg: #15171E;
+  --vd-nav-surface: #292C38;
+  --vd-nav-hover: #273549;
+  --vd-bg: #F6F5FB;
+  --vd-surface: #FFFFFF;
+  --vd-surface-subtle: #F8F8FC;
+  --vd-border: #E6E5EF;
+  --vd-border-strong: #CDD0DE;
+  --vd-text: #1C2030;
+  --vd-text-secondary: #334155;
+  --vd-text-muted: #60677C;
+  --vd-primary: #4338CA;
+  --vd-primary-hover: #3730A3;
+  --vd-blue: #6366F1;
+  --vd-blue-hover: #3730A3;
+  --vd-warning: #B45309;
+  --vd-danger: #B91C1C;
+  --vd-success: #047857;
+  --pl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--vd-bg);
+    color: var(--vd-text);
+    overflow-x: hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code, pre, .font-mono {
+    font-family: "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #4338CA;
+    outline-offset: 2px;
+  }
+}
+
+.forensic-stage-grid {
+  background-color: #0B1220;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@keyframes pl-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pl-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pl-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985) translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes pl-scan-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(1000%);
+    opacity: 0;
+  }
+}
+
+@keyframes pl-reticle-pulse {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes pl-highlight-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.12);
+  }
+}
+
+@keyframes pl-blob-float-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(34px, -22px, 0) scale(1.06);
+  }
+}
+
+@keyframes pl-blob-float-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-28px, 24px, 0) scale(1.05);
+  }
+}
+
+@keyframes pl-logo-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-pl-fade-up {
+  animation: pl-fade-up 220ms var(--pl-ease-out) both;
+}
+
+.animate-pl-fade-in {
+  animation: pl-fade-in 160ms ease-out both;
+}
+
+.animate-pl-scale-in {
+  animation: pl-scale-in 160ms var(--pl-ease-out) both;
+}
+
+.animate-pl-scan-line {
+  animation: pl-scan-sweep 2.1s linear infinite;
+}
+
+.animate-pl-reticle {
+  animation: pl-reticle-pulse 3.2s ease-in-out infinite;
+}
+
+.animate-pl-highlight {
+  animation: pl-highlight-pulse 1.8s ease-in-out infinite;
+}
+
+.animate-pl-blob-a {
+  animation: pl-blob-float-a 20s ease-in-out infinite;
+}
+
+.animate-pl-blob-b {
+  animation: pl-blob-float-b 24s ease-in-out infinite;
+}
+
+.animate-pl-logo-in {
+  animation: pl-logo-entrance 320ms var(--pl-ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+}
+
+.surface {
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--vd-border);
+  border-radius: 15px;
+  box-shadow: 0 2px 5px rgb(31 24 77 / 4%);
+}
+
+.welcome {
+  box-shadow: 0 4px 10px rgb(49 46 129 / 12%);
+}
+
+button:enabled { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:where(button, a, input, textarea, select, tbody tr) {
+  transition: background-color 160ms, color 160ms, border-color 160ms, box-shadow 160ms;
+}
+button.surface:hover, article.surface:hover {
+  border-color: #c7d2fe;
+  box-shadow: 0 4px 12px rgb(49 46 129 / 7%);
+}
+input:not([type=checkbox],[type=radio],[type=file],[type=range]), select, textarea {
+  border-radius: 9px;
+  min-height: 40px;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline-color: #6366f1;
+  box-shadow: 0 0 0 4px #6366f11a;
+}
+main table thead {
+  background: #f6f6fb;
+  color: #52586c;
+  text-transform: none;
+  letter-spacing: normal;
+}
+main table th { padding-block: 13px; font-size: 13px; }
+main table td { padding-block: 15px; }
+main table tbody tr:hover { background: #f5f4ff; }
+main table td:first-child, main table th:first-child { padding-left: 20px; }
+main table td:last-child, main table th:last-child { padding-right: 20px; }
+@media (max-width: 639px) {
+  .welcome button { padding: 10px; font-size: 12px; }
+  main input, main select, main textarea { max-width: 100%; }
+}
+
+/* Keep case controls available beside long, unbroken evidence identifiers. */
+@media (min-width: 768px) {
+  .case-table { scroll-padding-right: 12rem; }
+  .case-table tr > :last-child {
+    position: sticky;
+    right: 0;
+    background-color: white;
+    box-shadow: -1px 0 var(--vd-border);
+  }
+  .case-table thead th:last-child { background-color: var(--vd-bg); }
+}
+@media (min-width: 768px) and (max-width: 1535px) {
+  .case-table tr > * { padding-inline: 6px; }
+  .case-table td:last-child > div { flex-direction: column; align-items: stretch; }
+  .case-table td:last-child button { justify-content: center; }
+  .case-table td span[title] { white-space: normal; }
+}

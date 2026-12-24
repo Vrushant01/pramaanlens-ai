@@ -1,0 +1,50 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+backend/.venv/
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+.vite/
+coverage/
+*.local
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+.demo_credentials*
+*.pem
+*.key
+
+# Runtime Databases, Uploads, Biometrics & Generated Evidence (never commit)
+backend/data/
+backend/demo_data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+uploads/
+
+# Large Downloadable Model Weights (reproducible via download_face_models.py)
+backend/models/**/*.onnx
+*.onnx
+
+# OS / IDE / Logs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# Local release and review archives
+*.zip
